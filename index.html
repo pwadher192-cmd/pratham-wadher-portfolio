@@ -141,8 +141,8 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
-    <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Turn background sound on">
-      <span aria-hidden="true">♫</span><span data-sound-label>Sound off</span>
+    <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Turn lo-fi background music on">
+      <span aria-hidden="true">♫</span><span data-sound-label>Lo-fi off</span>
     </button>
   </header>
 
@@ -223,41 +223,128 @@
       const toggle = document.querySelector(".sound-toggle");
       const label = toggle.querySelector("[data-sound-label]");
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      const notes = [220, 261.63, 329.63, 392, 329.63, 261.63, 196, 246.94];
+      const chords = [
+        [45, 48, 52, 55],
+        [41, 45, 48, 52],
+        [36, 40, 43, 47],
+        [43, 47, 50, 52]
+      ];
+      const melody = [
+        [76, 79, 74, 72],
+        [72, 76, 79, 74],
+        [69, 72, 76, 79],
+        [74, 72, 69, 76]
+      ];
+      const pluckSteps = [2, 7, 10, 14];
+      const stepDuration = 60 / 78 / 4;
       let context;
       let master;
+      let noiseBuffer;
       let isPlaying = false;
-      let noteIndex = 0;
+      let stepIndex = 0;
       let timer;
 
-      function playNote() {
-        if (!isPlaying) return;
+      function frequency(midiNote) {
+        return 440 * Math.pow(2, (midiNote - 69) / 12);
+      }
 
-        const now = context.currentTime;
+      function playTone(midiNote, start, peak, duration, cutoff, wave = "sine") {
         const oscillator = context.createOscillator();
         const filter = context.createBiquadFilter();
         const envelope = context.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.value = notes[noteIndex % notes.length];
+        oscillator.type = wave;
+        oscillator.frequency.value = frequency(midiNote);
         filter.type = "lowpass";
-        filter.frequency.value = 1100;
-        envelope.gain.setValueAtTime(0.0001, now);
-        envelope.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
-        envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+        filter.frequency.value = cutoff;
+        envelope.gain.setValueAtTime(0.0001, start);
+        envelope.gain.exponentialRampToValueAtTime(peak, start + 0.06);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
         oscillator.connect(filter);
         filter.connect(envelope);
         envelope.connect(master);
-        oscillator.start(now);
-        oscillator.stop(now + 0.75);
-        noteIndex += 1;
-        timer = window.setTimeout(playNote, 760);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.02);
+      }
+
+      function playChord(midiNotes, start) {
+        const filter = context.createBiquadFilter();
+        const envelope = context.createGain();
+        filter.type = "lowpass";
+        filter.frequency.value = 850;
+        envelope.gain.setValueAtTime(0.0001, start);
+        envelope.gain.exponentialRampToValueAtTime(0.024, start + 0.45);
+        envelope.gain.setValueAtTime(0.024, start + 2.45);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, start + 3);
+        filter.connect(envelope);
+        envelope.connect(master);
+        midiNotes.forEach((midiNote) => {
+          const oscillator = context.createOscillator();
+          oscillator.type = "triangle";
+          oscillator.frequency.value = frequency(midiNote);
+          oscillator.connect(filter);
+          oscillator.start(start);
+          oscillator.stop(start + 3.02);
+        });
+      }
+
+      function playNoise(start, cutoff, peak, duration) {
+        const source = context.createBufferSource();
+        const filter = context.createBiquadFilter();
+        const envelope = context.createGain();
+        source.buffer = noiseBuffer;
+        filter.type = "highpass";
+        filter.frequency.value = cutoff;
+        envelope.gain.setValueAtTime(peak, start);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        source.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(master);
+        source.start(start);
+        source.stop(start + duration + 0.01);
+      }
+
+      function playKick(start) {
+        const oscillator = context.createOscillator();
+        const envelope = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(105, start);
+        oscillator.frequency.exponentialRampToValueAtTime(48, start + 0.16);
+        envelope.gain.setValueAtTime(0.11, start);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+        oscillator.connect(envelope);
+        envelope.connect(master);
+        oscillator.start(start);
+        oscillator.stop(start + 0.26);
+      }
+
+      function playSnare(start) {
+        playNoise(start, 900, 0.035, 0.18);
+        playTone(43, start, 0.025, 0.12, 500);
+      }
+
+      function playStep() {
+        if (!isPlaying) return;
+
+        const start = context.currentTime + 0.025;
+        const stepInBar = stepIndex % 16;
+        const bar = Math.floor(stepIndex / 16) % chords.length;
+
+        if (stepInBar === 0) playChord(chords[bar], start);
+        if (stepInBar === 0 || stepInBar === 8) playKick(start);
+        if (stepInBar === 4 || stepInBar === 12) playSnare(start);
+        if (stepInBar % 2 === 0) playNoise(start, 6500, 0.009, 0.045);
+        const pluckIndex = pluckSteps.indexOf(stepInBar);
+        if (pluckIndex !== -1) playTone(melody[bar][pluckIndex], start, 0.07, 0.48, 1350);
+
+        stepIndex = (stepIndex + 1) % (chords.length * 16);
+        timer = window.setTimeout(playStep, stepDuration * 1000);
       }
 
       async function startSound() {
         if (!AudioContextClass) {
           toggle.disabled = true;
           label.textContent = "Audio unavailable";
-          toggle.setAttribute("aria-label", "Background sound is unavailable");
+          toggle.setAttribute("aria-label", "Lo-fi background music is unavailable");
           return;
         }
 
@@ -266,16 +353,24 @@
           master = context.createGain();
           master.connect(context.destination);
         }
+        if (!noiseBuffer) {
+          noiseBuffer = context.createBuffer(1, context.sampleRate * 0.3, context.sampleRate);
+          const samples = noiseBuffer.getChannelData(0);
+          for (let index = 0; index < samples.length; index += 1) {
+            samples[index] = (Math.random() * 2 - 1) * (1 - index / samples.length);
+          }
+        }
         await context.resume();
         const now = context.currentTime;
         master.gain.cancelScheduledValues(now);
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.24, now + 0.6);
+        master.gain.linearRampToValueAtTime(0.52, now + 0.6);
         isPlaying = true;
+        stepIndex = 0;
         toggle.setAttribute("aria-pressed", "true");
-        toggle.setAttribute("aria-label", "Turn background sound off");
-        label.textContent = "Sound on";
-        playNote();
+        toggle.setAttribute("aria-label", "Turn lo-fi background music off");
+        label.textContent = "Lo-fi on";
+        playStep();
       }
 
       function stopSound() {
@@ -285,11 +380,11 @@
         master.gain.cancelScheduledValues(now);
         master.gain.setTargetAtTime(0.0001, now, 0.08);
         toggle.setAttribute("aria-pressed", "false");
-        toggle.setAttribute("aria-label", "Turn background sound on");
-        label.textContent = "Sound off";
+        toggle.setAttribute("aria-label", "Turn lo-fi background music on");
+        label.textContent = "Lo-fi off";
         window.setTimeout(() => {
           if (!isPlaying && context.state === "running") context.suspend();
-        }, 500);
+        }, 3200);
       }
 
       toggle.addEventListener("click", () => {

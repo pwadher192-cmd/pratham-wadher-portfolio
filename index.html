@@ -43,6 +43,15 @@
       background: linear-gradient(90deg, var(--accent), var(--purple));
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
+    .sound-toggle {
+      display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
+      padding: 9px 14px; border: 1px solid var(--border); border-radius: 999px;
+      background: var(--panel); color: var(--text); font: inherit;
+      font-size: .82rem; font-weight: 700; cursor: pointer;
+    }
+    .sound-toggle:hover, .sound-toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .sound-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .sound-toggle:disabled { cursor: not-allowed; opacity: .65; }
     nav ul { display: flex; flex-wrap: wrap; gap: 24px; list-style: none; margin: 0; padding: 0; }
     nav a:hover { color: var(--accent); }
     .hero {
@@ -132,6 +141,9 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+    <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Turn background sound on">
+      <span aria-hidden="true">♫</span><span data-sound-label>Sound off</span>
+    </button>
   </header>
 
   <main>
@@ -206,5 +218,93 @@
     <p>Email: <a href="mailto:pwadher192@gmail.com">pwadher192@gmail.com</a></p>
     <p>Phone: <a href="tel:+918652307551">+91 86523 07551</a></p>
   </footer>
+  <script>
+    (() => {
+      const toggle = document.querySelector(".sound-toggle");
+      const label = toggle.querySelector("[data-sound-label]");
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      const notes = [220, 261.63, 329.63, 392, 329.63, 261.63, 196, 246.94];
+      let context;
+      let master;
+      let isPlaying = false;
+      let noteIndex = 0;
+      let timer;
+
+      function playNote() {
+        if (!isPlaying) return;
+
+        const now = context.currentTime;
+        const oscillator = context.createOscillator();
+        const filter = context.createBiquadFilter();
+        const envelope = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = notes[noteIndex % notes.length];
+        filter.type = "lowpass";
+        filter.frequency.value = 1100;
+        envelope.gain.setValueAtTime(0.0001, now);
+        envelope.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+        oscillator.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(master);
+        oscillator.start(now);
+        oscillator.stop(now + 0.75);
+        noteIndex += 1;
+        timer = window.setTimeout(playNote, 760);
+      }
+
+      async function startSound() {
+        if (!AudioContextClass) {
+          toggle.disabled = true;
+          label.textContent = "Audio unavailable";
+          toggle.setAttribute("aria-label", "Background sound is unavailable");
+          return;
+        }
+
+        context = context || new AudioContextClass();
+        if (!master) {
+          master = context.createGain();
+          master.connect(context.destination);
+        }
+        await context.resume();
+        const now = context.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.24, now + 0.6);
+        isPlaying = true;
+        toggle.setAttribute("aria-pressed", "true");
+        toggle.setAttribute("aria-label", "Turn background sound off");
+        label.textContent = "Sound on";
+        playNote();
+      }
+
+      function stopSound() {
+        isPlaying = false;
+        window.clearTimeout(timer);
+        const now = context.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setTargetAtTime(0.0001, now, 0.08);
+        toggle.setAttribute("aria-pressed", "false");
+        toggle.setAttribute("aria-label", "Turn background sound on");
+        label.textContent = "Sound off";
+        window.setTimeout(() => {
+          if (!isPlaying && context.state === "running") context.suspend();
+        }, 500);
+      }
+
+      toggle.addEventListener("click", () => {
+        if (isPlaying) {
+          stopSound();
+        } else {
+          startSound().catch((error) => {
+            toggle.disabled = true;
+            label.textContent = "Audio unavailable";
+            toggle.setAttribute("aria-label", "Background sound could not start");
+            console.error("Could not start background sound.", error);
+          });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -67,15 +67,6 @@
       border: 4px solid transparent; border-radius: 220px 220px 12px 12px;
       box-shadow: 0 24px 80px rgba(0, 210, 255, .12);
     }
-    .project-img, .hero-photo {
-      opacity: .6; transform: scale(.95);
-      transition: border-color .6s ease-in-out, box-shadow .6s ease-in-out, opacity .6s ease-in-out, transform .6s ease-in-out;
-    }
-    .project-img.highlight, .hero-photo.highlight {
-      border-color: var(--accent);
-      box-shadow: 0 0 25px rgba(0, 210, 255, .65), inset 0 0 15px rgba(0, 210, 255, .28);
-      opacity: 1; transform: scale(1);
-    }
     .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 34%; }
     .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
     h1, h2, h3, .logo, .btn {
@@ -114,8 +105,20 @@
       min-height: 190px; display: grid; place-items: center; padding: 20px;
       background: linear-gradient(135deg, #252538, #191927); color: #b6b6cc; text-align: center;
     }
-    .project-img img { width: 100%; height: 100%; min-height: 190px; object-fit: cover; cursor: zoom-in; }
+    .project-img img {
+      width: 100%; height: 100%; min-height: 190px; object-fit: cover; cursor: zoom-in;
+      border: 4px solid transparent; border-radius: 12px;
+    }
     .project-img img, .hero-photo img { touch-action: manipulation; }
+    .project-img img, .hero-photo {
+      opacity: .6; transform: scale(.95);
+      transition: border-color .6s ease-in-out, box-shadow .6s ease-in-out, opacity .6s ease-in-out, transform .6s ease-in-out;
+    }
+    .project-img img.highlight, .hero-photo.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 25px rgba(0, 210, 255, .75), inset 0 0 15px rgba(0, 210, 255, .35);
+      opacity: 1; transform: scale(1);
+    }
     .project-img img:focus-visible, .hero-photo img:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     .project-info { padding: 20px; }
     .project-tag { color: var(--accent); font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
@@ -337,17 +340,39 @@
         });
       });
 
-      const photoFrames = document.querySelectorAll(".project-img, .hero-photo");
-      if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            entry.target.classList.toggle("highlight", entry.isIntersecting && entry.intersectionRatio >= 0.6);
-          });
-        }, { threshold: 0.6 });
-        photoFrames.forEach((frame) => observer.observe(frame));
-      } else {
-        photoFrames.forEach((frame) => frame.classList.add("highlight"));
+      const photoFrames = document.querySelectorAll(".project-img img, .hero-photo");
+      let highlightUpdateScheduled = false;
+      function updatePhotoHighlights() {
+        const viewport = window.visualViewport;
+        const viewportTop = viewport ? viewport.offsetTop : 0;
+        const viewportLeft = viewport ? viewport.offsetLeft : 0;
+        const viewportBottom = viewportTop + (viewport ? viewport.height : window.innerHeight);
+        const viewportRight = viewportLeft + (viewport ? viewport.width : window.innerWidth);
+
+        photoFrames.forEach((frame) => {
+          const bounds = frame.getBoundingClientRect();
+          const visibleWidth = Math.max(0, Math.min(bounds.right, viewportRight) - Math.max(bounds.left, viewportLeft));
+          const visibleHeight = Math.max(0, Math.min(bounds.bottom, viewportBottom) - Math.max(bounds.top, viewportTop));
+          const visibleRatio = bounds.width && bounds.height ? visibleWidth * visibleHeight / (bounds.width * bounds.height) : 0;
+          frame.classList.toggle("highlight", visibleRatio >= 0.2);
+        });
+        highlightUpdateScheduled = false;
       }
+
+      function schedulePhotoHighlightUpdate() {
+        if (highlightUpdateScheduled) return;
+        highlightUpdateScheduled = true;
+        window.requestAnimationFrame(updatePhotoHighlights);
+      }
+
+      window.addEventListener("scroll", schedulePhotoHighlightUpdate, { passive: true });
+      window.addEventListener("resize", schedulePhotoHighlightUpdate);
+      window.addEventListener("load", schedulePhotoHighlightUpdate, { once: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("scroll", schedulePhotoHighlightUpdate, { passive: true });
+        window.visualViewport.addEventListener("resize", schedulePhotoHighlightUpdate);
+      }
+      schedulePhotoHighlightUpdate();
 
       closeLightbox.addEventListener("click", hideLightbox);
       lightbox.addEventListener("click", (event) => {

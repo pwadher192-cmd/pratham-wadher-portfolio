@@ -64,8 +64,17 @@
     .hero-content { max-width: 760px; text-align: left; justify-self: start; }
     .hero-photo {
       width: 430px; height: 520px; margin: 0; overflow: hidden;
-      border: 1px solid var(--border); border-radius: 220px 220px 12px 12px;
+      border: 4px solid transparent; border-radius: 220px 220px 12px 12px;
       box-shadow: 0 24px 80px rgba(0, 210, 255, .12);
+    }
+    .project-img, .hero-photo {
+      opacity: .6; transform: scale(.95);
+      transition: border-color .6s ease-in-out, box-shadow .6s ease-in-out, opacity .6s ease-in-out, transform .6s ease-in-out;
+    }
+    .project-img.highlight, .hero-photo.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 25px rgba(0, 210, 255, .65), inset 0 0 15px rgba(0, 210, 255, .28);
+      opacity: 1; transform: scale(1);
     }
     .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 34%; }
     .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
@@ -327,6 +336,18 @@
           }
         });
       });
+
+      const photoFrames = document.querySelectorAll(".project-img, .hero-photo");
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            entry.target.classList.toggle("highlight", entry.isIntersecting && entry.intersectionRatio >= 0.6);
+          });
+        }, { threshold: 0.6 });
+        photoFrames.forEach((frame) => observer.observe(frame));
+      } else {
+        photoFrames.forEach((frame) => frame.classList.add("highlight"));
+      }
 
       closeLightbox.addEventListener("click", hideLightbox);
       lightbox.addEventListener("click", (event) => {

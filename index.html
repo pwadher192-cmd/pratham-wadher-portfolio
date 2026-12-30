@@ -106,7 +106,14 @@
     .software-card h3 { margin: 0 0 8px; }
     .software-card p, .project-info p { margin: 0; color: var(--muted); font-size: .94rem; }
     .portfolio-section { background: var(--panel-alt); }
-    .project-card { overflow: hidden; background: #1a1a28; border: 1px solid var(--border); border-radius: 12px; }
+    .project-card {
+      overflow: hidden; background: #1a1a28; border: 1px solid var(--border); border-radius: 12px;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+    .project-card:hover, .project-card:focus-within, .project-card:active {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, .2);
+    }
     .project-img {
       min-height: 190px; display: grid; place-items: center; padding: 20px;
       background: linear-gradient(135deg, #252538, #191927); color: #b6b6cc; text-align: center;
@@ -201,6 +208,7 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; }
       .cursor-glow { transition: none; }
+      .project-card:hover, .project-card:focus-within, .project-card:active { transform: none; }
     }
   </style>
 </head>

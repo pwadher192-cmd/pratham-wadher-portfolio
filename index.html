@@ -166,6 +166,13 @@
       background: var(--panel); color: var(--text); font-size: 1.8rem; line-height: 1; cursor: pointer;
     }
     .lightbox-close:hover { color: var(--accent); border-color: var(--accent); }
+    .cursor-glow {
+      position: fixed; inset: 0; z-index: 20; pointer-events: none;
+      opacity: 0; transition: opacity .25s ease;
+      background: radial-gradient(220px circle at var(--pointer-x, -500px) var(--pointer-y, -500px),
+        rgba(0, 210, 255, .2), rgba(157, 80, 187, .12) 38%, transparent 76%);
+    }
+    .cursor-glow.visible { opacity: 1; }
     footer { padding: 48px 20px; text-align: center; border-top: 1px solid #1f1f2e; }
     footer p { margin: 10px 0; color: var(--muted); }
     footer a { color: var(--accent); }
@@ -187,6 +194,7 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; }
+      .cursor-glow { transition: none; }
     }
   </style>
 </head>
@@ -303,6 +311,7 @@
     <button class="lightbox-close" type="button" aria-label="Close enlarged image">&times;</button>
     <img class="lightbox-image" alt="">
   </div>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     (() => {
@@ -602,6 +611,57 @@
           });
         }
       });
+
+      const cursorGlow = document.querySelector("#cursor-glow");
+      let cursorGlowTimer;
+
+      function hideCursorGlow() {
+        window.clearTimeout(cursorGlowTimer);
+        cursorGlow.classList.remove("visible");
+      }
+
+      function showCursorGlow(x, y, isTouch) {
+        window.clearTimeout(cursorGlowTimer);
+        cursorGlow.style.setProperty("--pointer-x", x + "px");
+        cursorGlow.style.setProperty("--pointer-y", y + "px");
+        cursorGlow.classList.add("visible");
+        if (isTouch) cursorGlowTimer = window.setTimeout(hideCursorGlow, 650);
+      }
+
+      if ("PointerEvent" in window) {
+        window.addEventListener("pointermove", (event) => {
+          showCursorGlow(event.clientX, event.clientY, event.pointerType === "touch");
+        }, { passive: true });
+        window.addEventListener("pointerdown", (event) => {
+          showCursorGlow(event.clientX, event.clientY, event.pointerType === "touch");
+        }, { passive: true });
+        window.addEventListener("pointerup", (event) => {
+          if (event.pointerType === "touch") cursorGlowTimer = window.setTimeout(hideCursorGlow, 650);
+        }, { passive: true });
+        window.addEventListener("pointercancel", (event) => {
+          if (event.pointerType === "touch") hideCursorGlow();
+        }, { passive: true });
+        window.addEventListener("pointerout", (event) => {
+          if (event.pointerType !== "touch" && event.relatedTarget === null) hideCursorGlow();
+        }, { passive: true });
+      } else {
+        document.addEventListener("mousemove", (event) => {
+          showCursorGlow(event.clientX, event.clientY, false);
+        }, { passive: true });
+        document.addEventListener("mouseout", (event) => {
+          if (event.relatedTarget === null) hideCursorGlow();
+        }, { passive: true });
+        const showTouchGlow = (event) => {
+          const touch = event.touches[0] || event.changedTouches[0];
+          if (touch) showCursorGlow(touch.clientX, touch.clientY, true);
+        };
+        document.addEventListener("touchstart", showTouchGlow, { passive: true });
+        document.addEventListener("touchmove", showTouchGlow, { passive: true });
+        document.addEventListener("touchend", () => {
+          cursorGlowTimer = window.setTimeout(hideCursorGlow, 650);
+        }, { passive: true });
+        document.addEventListener("touchcancel", hideCursorGlow, { passive: true });
+      }
     })();
   </script>
 </body>

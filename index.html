@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Graphic design and VFX portfolio">
+  <title>Pratham Manoj Wadher | Graphic &amp; VFX Designer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0d12;
+      --panel: #161622;
+      --panel-alt: #12121a;
+      --border: #252538;
+      --text: #fff;
+      --muted: #a0a0b5;
+      --accent: #00d2ff;
+      --purple: #9d50bb;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .container { width: min(1120px, 84%); margin-inline: auto; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 18px 8%; background: rgba(13,13,18,.96);
+      border-bottom: 1px solid #1f1f2e;
+    }
+    .logo {
+      font-size: 1.35rem; font-weight: 800; letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    nav ul { display: flex; flex-wrap: wrap; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    nav a:hover { color: var(--accent); }
+    .hero {
+      min-height: 76vh; max-width: 1120px; margin-inline: auto;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 430px);
+      gap: 48px; place-items: center; align-items: center;
+      padding: 80px 20px;
+      background: radial-gradient(circle at center, #1b1b29 0%, var(--bg) 72%);
+    }
+    .hero-content { max-width: 760px; text-align: left; justify-self: start; }
+    .hero-photo {
+      width: 430px; height: 520px; margin: 0; overflow: hidden;
+      border: 1px solid var(--border); border-radius: 220px 220px 12px 12px;
+      box-shadow: 0 24px 80px rgba(0, 210, 255, .12);
+    }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 34%; }
+    .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+    h1 { margin: 12px 0; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.1; }
+    h1 span { color: var(--accent); }
+    .hero p { max-width: 620px; margin: 18px auto 28px; color: var(--muted); font-size: 1.15rem; }
+    .btn {
+      display: inline-block; padding: 12px 28px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      color: white; font-weight: 700; transition: transform .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    section { padding: 76px 0; }
+    .section-title { margin: 0 0 38px; text-align: center; font-size: clamp(1.8rem, 4vw, 2.4rem); }
+    .software-grid, .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 22px; }
+    .software-card {
+      padding: 28px 22px; text-align: center; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 15px; transition: transform .2s, border-color .2s;
+    }
+    .software-card:hover { transform: translateY(-6px); border-color: var(--accent); }
+    .software-badge {
+      width: 64px; height: 64px; display: grid; place-items: center;
+      margin: 0 auto 16px; border-radius: 12px; font-size: 1.65rem; font-weight: 800;
+    }
+    .ae { background: #00005b; color: #9999ff; border: 2px solid #9999ff; }
+    .ps { background: #001e36; color: #31a8ff; border: 2px solid #31a8ff; }
+    .ai { background: #330000; color: #ff9a00; border: 2px solid #ff9a00; }
+    .maya { background: #062f33; color: #37a5b0; border: 2px solid #37a5b0; }
+    .software-card h3 { margin: 0 0 8px; }
+    .software-card p, .project-info p { margin: 0; color: var(--muted); font-size: .94rem; }
+    .portfolio-section { background: var(--panel-alt); }
+    .project-card { overflow: hidden; background: #1a1a28; border: 1px solid var(--border); border-radius: 12px; }
+    .project-img {
+      min-height: 190px; display: grid; place-items: center; padding: 20px;
+      background: linear-gradient(135deg, #252538, #191927); color: #b6b6cc; text-align: center;
+    }
+    .project-img img { width: 100%; height: 100%; min-height: 190px; object-fit: cover; }
+    .project-info { padding: 20px; }
+    .project-tag { color: var(--accent); font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+    .project-info h3 { margin: 7px 0; }
+    footer { padding: 48px 20px; text-align: center; border-top: 1px solid #1f1f2e; }
+    footer p { margin: 10px 0; color: var(--muted); }
+    footer a { color: var(--accent); }
+    .about-section { background: var(--panel-alt); border-bottom: 1px solid var(--border); }
+    .about-content { max-width: 800px; margin-inline: auto; text-align: center; }
+    .about-content p { margin: 0; color: var(--muted); font-size: 1.12rem; line-height: 1.9; }
+    @media (max-width: 600px) {
+      header { align-items: flex-start; flex-direction: column; padding: 16px 8%; }
+      nav ul { gap: 12px 18px; font-size: .92rem; }
+      section { padding: 58px 0; }
+      .hero { min-height: 68vh; grid-template-columns: 1fr; gap: 32px; text-align: left; }
+      .hero-content { justify-self: start; text-align: left; }
+      .hero-photo { width: min(430px, 100%); height: 470px; margin-inline: auto; order: 2; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="#home">VFX.STUDIO</a>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#software">Software</a></li>
+        <li><a href="#work">Portfolio</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow">Graphic Design · Motion · VFX</p>
+        <h1>Hi, I'm <span>Pratham Manoj Wadher</span></h1>
+        <p>Graphic and VFX designer creating motion graphics, 3D visuals, compositing, and distinctive visual identities.</p>
+        <a class="btn" href="#work">View My Work</a>
+      </div>
+      <figure class="hero-photo">
+        <img src="pratham-portrait.png" alt="Pratham Manoj Wadher portrait">
+      </figure>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="container about-content">
+        <h2 class="section-title">About Me</h2>
+        <p>Hi, I'm Pratham Manoj Wadher, a passionate graphic designer who loves turning ideas into clean, eye-catching visuals. Having recently completed formal training in graphic design, I specialize in creating engaging logos, social media graphics, and brand identities. I am dedicated to helping businesses stand out and am excited to collaborate on remote freelance projects.</p>
+      </div>
+    </section>
+
+    <section id="software">
+      <div class="container">
+        <h2 class="section-title">Software Expertise</h2>
+        <div class="software-grid">
+          <article class="software-card"><div class="software-badge ae" aria-hidden="true">Ae</div><h3>Adobe After Effects</h3><p>Motion graphics, compositing, keying, rotoscoping, and visual effects.</p></article>
+          <article class="software-card"><div class="software-badge ps" aria-hidden="true">Ps</div><h3>Adobe Photoshop</h3><p>Photo manipulation, matte painting, retouching, and digital artwork.</p></article>
+          <article class="software-card"><div class="software-badge ai" aria-hidden="true">Ai</div><h3>Adobe Illustrator</h3><p>Vector illustration, identity design, logos, and scalable graphics.</p></article>
+          <article class="software-card"><div class="software-badge maya" aria-hidden="true">M</div><h3>Autodesk Maya</h3><p>3D modeling, texturing, lighting, rigging, and animation.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-section" id="work">
+      <div class="container">
+        <h2 class="section-title">Featured Projects</h2>
+        <div class="portfolio-grid">
+          <article class="project-card"><div class="project-img" aria-hidden="true"><div class="software-badge maya">M</div></div><div class="project-info"><span class="project-tag">Autodesk Maya · 3D</span><h3>Jeep 3D Model</h3><p>Modeled and assembled in Autodesk Maya.</p><p><a href="JEEP-maya.mb" download>Download Maya file ↗</a></p></div></article>
+          <article class="project-card"><div class="project-img"><img src="34f1426c-cdf5-4a52-9bae-c5fd1563029f-clipboard.jpg" alt="Apple AirPods Max product visual"></div><div class="project-info"><span class="project-tag">Product · 3D</span><h3>AirPods Max Visual</h3><p>Premium headphone product presentation in a snowy 3D environment.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="d54caaeb-b64b-4951-8d79-31957f39398e-clipboard.jpg" alt="Fantasy jungle throne composition"></div><div class="project-info"><span class="project-tag">Matte Painting · VFX</span><h3>Royal Jungle</h3><p>Fantasy environment with ruins, animals, and a dramatic throne.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="af5234cd-481d-4066-9d5b-b57054cd218d-clipboard.jpg" alt="Fashion editorial portrait"></div><div class="project-info"><span class="project-tag">Photography · Retouching</span><h3>Editorial Portrait</h3><p>Fashion portrait photography with dramatic natural light.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="56974fe2-0629-464d-ab07-df27a7bc5604-clipboard.jpg" alt="Pizza advertising poster"></div><div class="project-info"><span class="project-tag">Graphic Design · Advertising</span><h3>Pizza Promotion</h3><p>Bold food advertising poster with custom typography.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="6ac008a5-96a7-49a4-9ea7-06315438d403-clipboard.jpg" alt="Burger delivery advertising visual"></div><div class="project-info"><span class="project-tag">Photoshop · Advertising</span><h3>Delivery Campaign</h3><p>Food delivery campaign with map pins and product imagery.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="39473626-cb7b-4a88-a1cc-d28002f8d5b0-clipboard.jpg" alt="Monochrome portrait artwork"></div><div class="project-info"><span class="project-tag">Photoshop · Editorial</span><h3>Split Portrait</h3><p>Monochrome portrait with modern strip and grid treatment.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="d79b2fa0-7751-466a-8f26-f3fb1c776576-clipboard.jpg" alt="Camera team digital collage"></div><div class="project-info"><span class="project-tag">Digital Art · Photoshop</span><h3>Camera Collective</h3><p>Surreal campaign artwork featuring cameras and digital collage.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="6260f046-e265-4559-a979-a39d487e6cc6-clipboard.jpg" alt="Canon lens forest composition"></div><div class="project-info"><span class="project-tag">VFX · Compositing</span><h3>Lens Journey</h3><p>Photographic concept combining a person and a forest landscape.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="27552637-adcc-495f-8638-339cdea43847-clipboard.jpg" alt="Blueberry energy drink visual"></div><div class="project-info"><span class="project-tag">Product · 3D</span><h3>Energy Drink Visual</h3><p>Product composition with blueberries, fruit, and drink packaging.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="abf51822-fff9-4162-ba44-e1e93995af95-clipboard.jpg" alt="Yellow Nike sneaker campaign"></div><div class="project-info"><span class="project-tag">Advertising · Photoshop</span><h3>Nike Sneaker Campaign</h3><p>Bold streetwear poster with a yellow sneaker and type grid.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="3399767f-72b6-4755-8094-e92c66657b9e-clipboard.jpg" alt="Adidas Gazelle poster"></div><div class="project-info"><span class="project-tag">Branding · Photoshop</span><h3>Adidas Gazelle</h3><p>Dark red sneaker campaign with palette and color details.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="3d4721c7-99d4-4617-94f6-2717ff1bfeea-clipboard.jpg" alt="Luxury handbag product advertising"></div><div class="project-info"><span class="project-tag">Product · Advertising</span><h3>Luxury Handbag</h3><p>Premium handbag presentation with feature-focused layout.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="927e89bc-f061-4f8c-a241-68d532ed4207-clipboard.jpg" alt="Apple AirPods Max product visual"></div><div class="project-info"><span class="project-tag">Product · 3D</span><h3>AirPods Max Visual</h3><p>Premium headphone product presentation in a snowy environment.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="87923f58-680b-4621-a230-6f064aaf2bd0-clipboard.jpg" alt="Royal fantasy garden scene"></div><div class="project-info"><span class="project-tag">Matte Painting · VFX</span><h3>Royal Garden</h3><p>Fantasy environment with a throne, ruins, lion, and peacock.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="a4233687-8665-4ea1-99d5-dad6b01f96af-clipboard.jpg" alt="Fashion editorial portrait"></div><div class="project-info"><span class="project-tag">Photography · Retouching</span><h3>Editorial Portrait</h3><p>Fashion portrait photography with dramatic natural light.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="20a400a2-1063-489a-8545-a3cc3f2b5ccb-clipboard.jpg" alt="Pizza advertising poster"></div><div class="project-info"><span class="project-tag">Graphic Design · Advertising</span><h3>Pizza Promotion</h3><p>Bold food advertising poster with custom promotional typography.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="3f2fb856-e7b5-45a9-8a85-8aa3da18478f-clipboard.jpg" alt="Burger delivery advertising visual"></div><div class="project-info"><span class="project-tag">Photoshop · Advertising</span><h3>Burger Delivery</h3><p>Food campaign featuring a phone map and burger imagery.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="96a8abca-4e96-492f-b2e6-ad6318fddaef-clipboard.jpg" alt="Monochrome portrait artwork"></div><div class="project-info"><span class="project-tag">Photoshop · Editorial</span><h3>Split Portrait</h3><p>Monochrome portrait with modern strip and grid treatment.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="833c3a05-e669-41a2-80fa-f05e0288461f-clipboard.jpg" alt="Camera team digital collage"></div><div class="project-info"><span class="project-tag">Digital Art · Photoshop</span><h3>Camera Collective</h3><p>Surreal campaign artwork featuring cameras and digital collage.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="b349716e-12c2-49bf-bc11-25d055b39b28-clipboard.jpg" alt="Canon lens forest composition"></div><div class="project-info"><span class="project-tag">VFX · Compositing</span><h3>Lens Journey</h3><p>Photographic concept combining a person and a forest landscape.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="743e34e5-8f8f-4cdc-9432-df68b07c874a-clipboard.jpg" alt="Blueberry energy drink visual"></div><div class="project-info"><span class="project-tag">Product · 3D</span><h3>Energy Drink Visual</h3><p>Product composition with blueberries, fruit, and drink packaging.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="75afe5a2-6ddc-4e82-b345-d0eeb892fee8-clipboard.jpg" alt="Yellow Nike sneaker campaign"></div><div class="project-info"><span class="project-tag">Advertising · Photoshop</span><h3>Nike Sneaker Campaign</h3><p>Bold streetwear poster with a yellow sneaker and typographic grid.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="324c84c6-2fd1-4880-b44a-7c3f0f4c9bd5-clipboard.jpg" alt="Adidas Gazelle poster"></div><div class="project-info"><span class="project-tag">Branding · Photoshop</span><h3>Adidas Gazelle</h3><p>Dark red sneaker campaign with palette and color details.</p></div></article>
+          <article class="project-card"><div class="project-img"><img src="4ed52955-947e-45f9-9d1f-74574c03f57a-clipboard.jpg" alt="Luxury handbag product advertising"></div><div class="project-info"><span class="project-tag">Product · Advertising</span><h3>Luxury Handbag</h3><p>Premium handbag presentation with feature-focused layout.</p></div></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <h2>Let's Work Together</h2>
+    <p>Available for freelance graphic design, 3D, and VFX projects.</p>
+    <p>Email: <a href="mailto:pwadher192@gmail.com">pwadher192@gmail.com</a></p>
+    <p>Phone: <a href="tel:+918652307551">+91 86523 07551</a></p>
+  </footer>
+</body>
+</html>
